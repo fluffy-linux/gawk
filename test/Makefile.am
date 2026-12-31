@@ -1857,9 +1857,10 @@ VALGRIND =
 # check things specifically not in the C locale.
 
 #
-# And we set AWKLIBPATH to find the extension libraries we built.
+# And we set AWKLIBPATH to find the extension libraries we built, and
+# LD_LIBRARY_PATH to find the debugger.
 LOCALES = LANGUAGE= LC_ALL=$${GAWKLOCALE:-C} LANG=$${GAWKLOCALE:-C}
-AWK = $(LOCALES) AWKLIBPATH=../extension/.libs $(VALGRIND) $(AWKPROG) $(GAWK_TEST_ARGS)
+AWK = $(LOCALES) AWKLIBPATH=../extension/.libs LD_LIBRARY_PATH=.. $(VALGRIND) $(AWKPROG) $(GAWK_TEST_ARGS)
 
 # Message stuff is to make it a little easier to follow.
 # Make the pass-fail last and dependent on others to avoid

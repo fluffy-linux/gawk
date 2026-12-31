@@ -27,11 +27,13 @@
 ACLOCAL_AMFLAGS = -I m4
 
 AM_CFLAGS = @CFLAGS@
-AM_LDFLAGS = @LDFLAGS@
+# The debugger uses functions and variables of gawk.
+AM_LDFLAGS = @LDFLAGS@ -rdynamic
 
 # Stuff to include in the dist that doesn't need it's own
 # Makefile.am files
 EXTRA_DIST = \
+	$(debugger_sources) \
 	ChangeLog.0 \
 	ChangeLog.1 \
 	COPYING \
@@ -80,10 +82,8 @@ base_sources = \
 	awkgram.y \
 	builtin.c \
 	cint_array.c \
-	cmd.h \
-	command.y \
 	custom.h \
-	debug.c \
+	debugload.c \
 	eval.c \
 	ext.c \
 	field.c \
@@ -111,9 +111,17 @@ base_sources = \
 
 gawk_SOURCES = $(base_sources)
 
+# The debugger, which gawk opens for --debug (debugload.c).
+noinst_DATA = libgawk-debugger.so
+debugger_sources = cmd.h command.c command.y debug.c
+
+libgawk-debugger.so: $(debugger_sources) awk.h Makefile
+	$(AM_V_CCLD)$(COMPILE) $(AM_LDFLAGS) $(LDFLAGS) -shared -fPIC -o $@ \
+		$(srcdir)/debug.c $(srcdir)/command.c $(LIBREADLINE) $(LIBMPFR)
+
 # Get extra libs as needed, Automake will supply LIBINTL and SOCKET_LIBS.
 LDADD = support/libsupport.a \
-	$(LIBSIGSEGV) $(LIBINTL) $(SOCKET_LIBS) $(LIBREADLINE) $(LIBMPFR) \
+	$(LIBSIGSEGV) $(LIBINTL) $(SOCKET_LIBS) $(LIBMPFR) \
 	$(LDFLAGS)
 
 # Directory for gawk's data files. Automake supplies datadir.
@@ -129,7 +137,7 @@ DEFLIBPATH="\"$(pkgextensiondir)\""
 DEFS= -DDEFPATH=$(DEFPATH) -DDEFLIBPATH=$(DEFLIBPATH) -DSHLIBEXT=$(SHLIBEXT) -DHAVE_CONFIG_H -DGAWK -DLOCALEDIR='"$(datadir)/locale"' -I"$(srcdir)/support"
 
 # Get rid of core files when cleaning
-CLEANFILES = core core.* $(bin_SCRIPTS)
+CLEANFILES = core core.* $(bin_SCRIPTS) libgawk-debugger.so
 
 # We want hard links for install-exec-hook, below
 LN= ln
