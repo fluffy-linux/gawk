@@ -24,7 +24,7 @@
  * gawk but in a library that gawk opens for --debug, so that gawk can be
  * installed without either.  The library defines the functions that this file
  * defines for gawk, by the same names, and uses gawk's own functions and
- * variables, for which gawk is linked with -rdynamic.
+ * variables, which gawk exports for it (debugger.list, in Makefile.am).
  */
 
 #include "awk.h"
